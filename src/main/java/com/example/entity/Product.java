@@ -1,34 +1,57 @@
 package com.example.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
+/**
+ * Entity class representing a Product owned by a Customer.
+ * Maps to the "products" table in the database.
+ * Uses JPA for ORM and Jakarta Bean Validation for field constraints.
+ */
 @Entity
-@Table(name="Products")
+@Table(name = "products")
 @Data
 public class Product {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer id;
-	
-	@NotBlank(message = "Name is Mandatory")
-	@Size(min=3, max=10, message="name should be min 3 and max 10 char")
-	private String name;
-	
-	@NotNull(message = "Price is Mandatory")
-	@Positive(message="price should be greater than 0")
-	private Double price;
-	
-	@NotNull(message = "Qty is Mandatory")
-	@Positive(message = "Qty should be greater than 0")
-	private Integer qty;
+    /**
+     * Primary key for the Product entity.
+     * Auto-generated using identity strategy for uniqueness.
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    /**
+     * Name of the product.
+     * Required field with length between 3 and 50 characters.
+     */
+    @NotBlank(message = "Name is mandatory")
+    @Size(min = 3, max = 50, message = "Name must be between 3 and 50 characters")
+    private String name;
+
+    /**
+     * Price of the product.
+     * Must be provided and greater than zero.
+     */
+    @NotNull(message = "Price is mandatory")
+    @Positive(message = "Price must be positive")
+    private Double price;
+
+    /**
+     * Quantity of the product available.
+     * Must be provided and greater than zero.
+     */
+    @NotNull(message = "Quantity is mandatory")
+    @Positive(message = "Quantity must be positive")
+    private Integer qty;
+
+    /**
+     * The owning Customer entity.
+     * Many products can belong to one customer.
+     * Fetch type set to LAZY to optimize performance by loading on demand.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 }
